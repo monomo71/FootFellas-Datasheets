@@ -9,8 +9,8 @@ import { LogIn } from 'lucide-react';
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [identifier, setIdentifier] = useState('datasheets');
-  const [password, setPassword] = useState('datasheets');
+  const [identifier, setIdentifier] = useState(import.meta.env.DEV ? 'Admin' : '');
+  const [password, setPassword] = useState(import.meta.env.DEV ? 'admin' : '');
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
