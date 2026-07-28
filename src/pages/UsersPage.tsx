@@ -7,8 +7,9 @@ import { Button } from '../components/ui/Button';
 import { Card, CardContent, CardHeader } from '../components/ui/Card';
 import { Input, Label } from '../components/ui/Input';
 import { EmptyTableRow, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/Table';
+import type { User as ManagedUser } from '../domain/catalog';
 import { useAsyncData } from '../lib/useAsyncData';
-import { createUser, deleteUser, fetchUsers, updateUser, type ManagedUser } from '../services/userService';
+import { createUser, deleteUser, fetchUsers, updateUser } from '../services/apiCatalogService';
 
 type UserForm = {
   name: string;
@@ -74,6 +75,7 @@ export function UsersPage() {
           name: form.name.trim(),
           email: form.email.trim(),
           password: form.password,
+          role: 'ADMIN',
           active: form.active,
         });
         toast.success('Gebruiker aangemaakt.');

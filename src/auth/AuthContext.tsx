@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { clearStoredAuth, getStoredAuth, setStoredAuth, type StoredAuth } from '../services/apiClient';
-import { authenticateUser } from '../services/userService';
+import { login as loginWithApi } from '../services/apiCatalogService';
 
 type AuthContextValue = {
   auth: StoredAuth | null;
@@ -11,27 +11,22 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [auth, setAuth] = useState<StoredAuth | null>(() => getStoredAuth());
+  const [auth, setAuth] = useState<StoredAuth | null>(() => {
+    const storedAuth = getStoredAuth();
+
+    if (storedAuth && !storedAuth.token.includes('.')) {
+      clearStoredAuth();
+      return null;
+    }
+
+    return storedAuth;
+  });
 
   const value = useMemo<AuthContextValue>(
     () => ({
       auth,
       async login(identifier, password) {
-        const user = authenticateUser(identifier, password);
-
-        if (!user) {
-          throw new Error('Ongeldige login.');
-        }
-
-        const nextAuth = {
-          token: `footfellas-datasheets-local-session-${user.id}`,
-          user: {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            role: user.role,
-          },
-        } satisfies StoredAuth;
+        const nextAuth = await loginWithApi({ identifier, password });
 
         setStoredAuth(nextAuth);
         setAuth(nextAuth);
